@@ -1,0 +1,56 @@
+name: Deploy Unity WebGL to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare Unity build for static hosting
+        run: |
+          mkdir -p dist/Build
+          cp index.html dist/index.html
+          sed -i \
+            -e 's/Web-Mobile\.data\.unityweb/Web-Mobile.data/g' \
+            -e 's/Web-Mobile\.framework\.js\.unityweb/Web-Mobile.framework.js/g' \
+            -e 's/Web-Mobile\.wasm\.unityweb/Web-Mobile.wasm/g' \
+            dist/index.html
+          cp -R TemplateData dist/TemplateData
+          gzip -dc Build/Web-Mobile.data.unityweb > dist/Build/Web-Mobile.data
+          gzip -dc Build/Web-Mobile.framework.js.unityweb > dist/Build/Web-Mobile.framework.js
+          gzip -dc Build/Web-Mobile.wasm.unityweb > dist/Build/Web-Mobile.wasm
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
