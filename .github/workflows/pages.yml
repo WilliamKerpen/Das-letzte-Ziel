@@ -35,6 +35,7 @@ jobs:
             -e 's/Web-Mobile\.wasm\.unityweb/Web-Mobile.wasm/g' \
             dist/index.html
           cp -R TemplateData dist/TemplateData
+          cp Build/Web-Mobile.loader.js dist/Build/Web-Mobile.loader.js
           gzip -dc Build/Web-Mobile.data.unityweb > dist/Build/Web-Mobile.data
           gzip -dc Build/Web-Mobile.framework.js.unityweb > dist/Build/Web-Mobile.framework.js
           gzip -dc Build/Web-Mobile.wasm.unityweb > dist/Build/Web-Mobile.wasm
